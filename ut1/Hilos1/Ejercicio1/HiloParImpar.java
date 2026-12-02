@@ -15,7 +15,7 @@ public class HiloParImpar implements Runnable{
 			for (int i=1; i<101;i++){
 				if (i%2==0){
 				System.out.println("HILO " + nombreHilo + " generando número par " + i);
-				System.out.println();
+				
 				}
 			}
 		}else if(tipo==2){
