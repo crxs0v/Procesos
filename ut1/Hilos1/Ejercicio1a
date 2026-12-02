@@ -1,0 +1,44 @@
+class HiloParImpar implements Runnable{
+	private int tipo;
+
+	public HiloParImpar(int tipo){
+		this.tipo=tipo;
+	}
+
+
+	public void run(){
+
+		String nombreHilo = Thread.currentThread().getName();
+
+		if(tipo==1){
+			System.out.print("HILO "+nombreHilo+ " generando número pares del 1 al 100\n");
+			for (int i=1; i<101;i++){
+				if (i%2==0){
+					System.out.print(i+", ");
+				}
+			}
+		}else if(tipo==2){
+			System.out.print("HILO "+nombreHilo+ " generando número impares del 101 al 200\n");
+			for(int i=101;i<201;i++){
+				if (i%2==0){
+				System.out.print(i+", ");
+				}
+			}
+		}
+	}
+	
+}
+public class HiloParImparEjecutar{
+	public static void main(String[] args) {
+		
+		HiloParImpar a = new HiloParImpar(1);
+		HiloParImpar b = new HiloParImpar(2);
+
+		Thread hilo1 = new Thread(a);
+        Thread hilo2 = new Thread(b);
+	
+		hilo1.start();		
+		hilo2.start();
+		
+	}
+}
