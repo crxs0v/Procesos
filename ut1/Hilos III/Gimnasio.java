@@ -1,76 +1,61 @@
-class SalaEntrenamiento{
- private boolean[] aforo;
-
- SalaEntrenamiento(){
-    aforo = new boolean[5];
-        for (int i = 0; i < 5; i++) {
-            aforo[i] = true; 
-        }
- }
- 
- synchronized  int ocuparAforo(String nombreCliente, boolean haEntrado)throws InterruptedException {
-       while(true){
-        for(int i=0; i<aforo.length;i++){
-            if(aforo[i] &&!haEntrado){
-                aforo[i]=false;
-                System.out.println("Bienvenido a la sala de entreno "+nombreCliente );
-                haEntrado=true;
-                return i;
-            }
-           
-        }
-       
-     
-        wait();
-       }
-    }
-    synchronized void salir(String nombreCliente,int plaza){
+class SalaEntrenamiento
+{
+    private int genteEnLaSala=0;
+    private final int AFORO_MAX=5;
+    
+    SalaEntrenamiento(){
         
-        aforo[plaza]=true;
-        notifyAll(); 
     }
-
-
-
+    
+    synchronized void entrarSala(int numCliente)throws InterruptedException {
+        
+         while(genteEnLaSala==AFORO_MAX){
+           wait();
+        }
+        genteEnLaSala++;
+        System.out.println("Cliente "+(numCliente+1)+" entra a la sala de entrenamiento.");
+    }
+    synchronized void salirSala(int numCliente)throws InterruptedException{
+        genteEnLaSala--;
+        notifyAll();
+        System.out.println("Cliente "+(numCliente+1)+" sale de la sala");
+    }
+    
+    
 }
-class HiloCliente extends Thread{
-    private String nombreCliente;
-    private boolean haEntrado=false;
-    private SalaEntrenamiento salaEntrenamiento;
 
-    HiloCliente(String nombreCliente, SalaEntrenamiento salaEntrenamiento){
-        this.nombreCliente=nombreCliente;
+
+
+class HiloCliente extends Thread{
+    private int numCliente;
+    private SalaEntrenamiento salaEntrenamiento;
+    
+    HiloCliente(int numCliente, SalaEntrenamiento salaEntrenamiento){
+        this.numCliente=numCliente;
         this.salaEntrenamiento=salaEntrenamiento;
-        
     }
-    public void run() {
-        try{
-            int numPlaza=salaEntrenamiento.ocuparAforo(nombreCliente,haEntrado);
+    
+    public void run(){
+        try {
+            
+            salaEntrenamiento.entrarSala(numCliente);
             Thread.sleep(5000);
-            salaEntrenamiento.salir(nombreCliente,numPlaza);
-            haEntrado=true;
-        }catch(InterruptedException e){
+            salaEntrenamiento.salirSala(numCliente);
+        }  catch (InterruptedException e) {
             e.printStackTrace();
         }
-        
-        
     }
-
-
-
+    
 }
-public class Gimnasio{
-    public static void main(String[] args) throws InterruptedException{
-        HiloCliente[] clientes = new HiloCliente[20];
-        SalaEntrenamiento s1=new SalaEntrenamiento();
 
-        for (int i = 0; i < clientes.length; i++) {
-            clientes[i] = new HiloCliente("cliente " + (i + 1),s1);
+public class Gimnasio{
+    public static void main (String[] args) throws InterruptedException{
+        SalaEntrenamiento salaEntrenamiento=new SalaEntrenamiento();
+        HiloCliente[]clientes=new HiloCliente[20];
+        for(int i=0;i<clientes.length;i++){
+            clientes[i]=new HiloCliente(i,salaEntrenamiento);   
             clientes[i].start();
         }
-         for (int i = 0; i < clientes.length; i++) {
-            clientes[i].join();
-        }
-        System.out.println("Gimnasio cerrado, nos vemos mañana");
+        
     }
 }
