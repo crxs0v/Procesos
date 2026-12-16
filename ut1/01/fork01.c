@@ -24,7 +24,7 @@ int main() {
     wait(NULL); 
     printf("\nSoy el proceso PADRE \n");
    
-    printf("Mi PID es: %d \nMi hijo tenía el PID: %d\n", getpid(), getppid());
+    printf("Mi PID es: %d \nMi hijo tenía el PID: %d\n", getpid(), pid);
     printf("El proceso hijo ha terminado\n");          
   }
   
