@@ -1,0 +1,69 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <time.h>
+
+int main() {
+    //  Crear PIPE02
+    mkfifo("PIPE02", 0666);
+
+    //  Generar número aleatorio entre 0 y 10
+    srand(time(NULL));
+    int num = rand() % 11;
+    printf("[fifo21] Numero generado: %d\n", num);
+
+    // Escribir el número en PIPE02 y cerrar
+    int fd = open("PIPE02", O_WRONLY);
+    write(fd, &num, sizeof(num));
+    close(fd);
+
+    // Pausa breve para dar tiempo a que fifo22 lea el dato
+    sleep(1);
+
+    //  Reabrir PIPE02 para leer el factorial
+    fd = open("PIPE02", O_RDONLY);
+    long factorial;
+    read(fd, &factorial, sizeof(factorial));
+    close(fd);
+
+    //  Mostrar resultado y eliminar PIPE02
+    printf("[fifo21] El factorial de %d es: %ld\n", num, factorial);
+    unlink("PIPE02");
+
+    return 0;
+}
+///////////////////////////////////
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+
+int main() {
+    //  Abrir PIPE02 para leer el número
+    int fd = open("PIPE02", O_RDONLY);
+    int num;
+    read(fd, &num, sizeof(num));
+    close(fd);
+
+    //  Calcular el factorial
+    long factorial = 1;
+    for (int i = 1; i <= num; i++) {
+        factorial *= i;
+    }
+    printf("[fifo22] Recibido %d. Factorial calculado: %ld\n", num, factorial);
+
+    //  Reabrir PIPE02 para escribir el resultado
+    fd = open("PIPE02", O_WRONLY);
+    write(fd, &factorial, sizeof(factorial));
+    close(fd);
+
+    return 0;
+}
+
+////////
+gcc fifo21.c -o fifo21
+gcc fifo22.c -o fifo22
+./fifo21 & ./fifo22
