@@ -1,0 +1,68 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <time.h>
+
+int main() {
+    // Crear FIFO1 
+    mkfifo("FIFO1", 0666);
+
+    //  número aleatorio entre 0 y 10
+    srand(time(NULL));
+    int num = rand() % 11;
+    printf("[fifo11] Numero generado: %d\n", num);
+
+    // Abrir FIFO1 para escribir el número
+    int fd1 = open("FIFO1", O_WRONLY);
+    write(fd1, &num, sizeof(num));
+    close(fd1);
+
+    //Abrir FIFO2 para leer el factorial
+    // (Usamos long por si el factorial es grande, ej: 10! = 3628800)
+    int fd2 = open("FIFO2", O_RDONLY);
+    long factorial;
+    read(fd2, &factorial, sizeof(factorial));
+    close(fd2);
+
+    // Mostrar resultado y eliminar FIFO1
+    printf("[fifo11] El factorial de %d es: %ld\n", num, factorial);
+    unlink("FIFO1");
+
+    return 0;
+}
+/////////////////////////////////
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+
+int main() {
+    // Crear FIFO2
+    mkfifo("FIFO2", 0666);
+
+    //  Abrir FIFO1 para leer el número
+    int fd1 = open("FIFO1", O_RDONLY);
+    int num;
+    read(fd1, &num, sizeof(num));
+    close(fd1);
+
+    //  Calcular el factorial
+    long factorial = 1;
+    for (int i = 1; i <= num; i++) {
+        factorial *= i;
+    }
+    printf("[fifo12] Recibido %d. Factorial calculado: %ld\n", num, factorial);
+
+    // Abrir FIFO2 para escribir el resultado
+    int fd2 = open("FIFO2", O_WRONLY);
+    write(fd2, &factorial, sizeof(factorial));
+    close(fd2);
+
+    //  Eliminar FIFO2
+    unlink("FIFO2");
+
+    return 0;
+}
